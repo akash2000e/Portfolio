@@ -35,6 +35,7 @@
   <div id="scroll-progress" aria-hidden="true"></div>
 
   <!-- FLOATING BOTTOM NAV -->
+  <div class="bottom-dock">
   <nav class="bottom-nav">
     <ul class="nav-links" id="nav-links">
       <li><a href="#hero">Home</a></li>
@@ -47,6 +48,9 @@
       <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
+  <!-- MAKER NOTEBOOK BUTTON (always visible, right of the nav) -->
+  <a href="notebook.html" class="notebook-btn" aria-label="Maker Notebook"><i class="fas fa-book-open"></i><span> Notebook</span></a>
+  </div>
 
   <!-- HERO SECTION -->
   <section id="hero">
@@ -482,25 +486,6 @@
       <h2 class="section-heading" data-num="05">Websites &amp; Tools</h2>
       <div class="projects-grid" data-stagger>
 
-        <!-- TaskFlow -->
-        <div class="project-card webtool-card">
-          <div class="card-img" style="background-image: url('Images/Website/Taskflow.png')">
-            <span class="card-img-fallback">TF</span>
-          </div>
-          <div class="card-body">
-            <div class="card-tags">
-              <span class="tag tag-green">Web App</span>
-              <span class="tag tag-blue">React</span>
-              <span class="tag tag-amber">Open Source</span>
-            </div>
-            <h3 class="card-title">TaskFlow</h3>
-            <p class="card-desc">Personal task and project tracker that runs entirely on GitHub Pages. No backend, no database — all data lives as JSON in your repo, read and written via the GitHub API. Gantt charts, streak tracking, focus timer.</p>
-            <div class="card-actions">
-              <a href="Project%20Documentation/taskflow.html" target="_blank" rel="noopener" class="btn btn-sm">Details →</a>
-            </div>
-          </div>
-        </div>
-
         <!-- PromptPacks -->
         <div class="project-card webtool-card">
           <div class="card-img" style="background-image: url('Images/Website/Promptpacks.png')">
@@ -515,25 +500,6 @@
             <p class="card-desc">Business website for a corrugated box manufacturer in Thrissur, Kerala. SEO-optimised, mobile-first, with product showcase and contact flow. Live at promptpacks.in.</p>
             <div class="card-actions">
               <a href="https://promptpacks.in/" target="_blank" rel="noopener" class="btn btn-sm">Visit Site →</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- FAB LAB Tasks Tracker -->
-        <div class="project-card webtool-card">
-          <div class="card-img" style="background-image: url('Images/Website/FABLABTasks%20Tracker.png')">
-            <span class="card-img-fallback">FT</span>
-          </div>
-          <div class="card-body">
-            <div class="card-tags">
-              <span class="tag tag-green">Web App</span>
-              <span class="tag tag-blue">Firebase</span>
-              <span class="tag tag-amber">Education</span>
-            </div>
-            <h3 class="card-title">FAB LAB Tasks Tracker</h3>
-            <p class="card-desc">Two-page team task tracker for FAB LAB — a TV Gantt dashboard that auto-refreshes from Firebase Firestore, and a user task management page with authentication.</p>
-            <div class="card-actions">
-              <a href="Project%20Documentation/fab-tasks-tracker.html" target="_blank" rel="noopener" class="btn btn-sm">Details →</a>
             </div>
           </div>
         </div>
