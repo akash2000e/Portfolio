@@ -112,10 +112,10 @@
         <p class="section-label">// gallery</p>
         <h2 class="doc-heading">Gallery</h2>
         <div class="doc-gallery">
-          <img src="Images/Project_images/Drone-3/1.png" alt="CAD View 1" class="doc-gallery-img">
-          <img src="Images/Project_images/Drone-3/2.png" alt="CAD View 2" class="doc-gallery-img">
-          <img src="Images/Project_images/Drone-3/3.PNG" alt="CAD View 3" class="doc-gallery-img">
-          <img src="Images/Project_images/Drone-3/IMG-20240707-WA0009.jpg" alt="Build Photo 1" class="doc-gallery-img">
+          <img src="Images/Project_images/Drone-3/1.jpg" alt="CAD View 1" class="doc-gallery-img">
+          <img src="Images/Project_images/Drone-3/2.jpg" alt="CAD View 2" class="doc-gallery-img">
+          <img src="Images/Project_images/Drone-3/3.jpg" alt="CAD View 3" class="doc-gallery-img">
+          <img src="Images/Project_images/Drone-3/IMG-20240705-WA0009.jpg" alt="Build Photo 1" class="doc-gallery-img">
           <img src="Images/Project_images/Drone-3/IMG-20240707-WA0017.jpg" alt="Build Photo 2" class="doc-gallery-img">
           <img src="Images/Project_images/Drone-3/IMG-20240707-WA0018.jpg" alt="Build Photo 3" class="doc-gallery-img">
           <img src="Images/Project_images/Drone-3/IMG-20240707-WA0019.jpg" alt="Build Photo 4" class="doc-gallery-img">
@@ -144,5 +144,18 @@
     });
   </script>
 
+  <script>
+    // Back button hides while scrolling down, comes back when scrolling up
+    (() => {
+      const back = document.querySelector('.doc-back');
+      if (!back) return;
+      let lastY = window.scrollY;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        back.classList.toggle('doc-back-hidden', y > lastY && y > 120);
+        lastY = y;
+      }, { passive: true });
+    })();
+  </script>
 </body>
 </html>

@@ -112,11 +112,11 @@
         <p class="section-label">// gallery</p>
         <h2 class="doc-heading">Gallery</h2>
         <div class="doc-gallery">
-          <img src="Images/Project_images/H-Frame%20Drone/isometric.png" alt="Isometric View" class="doc-gallery-img">
-          <img src="Images/Project_images/H-Frame%20Drone/H%20Front.png" alt="Front View" class="doc-gallery-img">
-          <img src="Images/Project_images/H-Frame%20Drone/H%20Front%201.png" alt="Front Angle" class="doc-gallery-img">
-          <img src="Images/Project_images/H-Frame%20Drone/H%20Top.png" alt="Top View" class="doc-gallery-img">
-          <img src="Images/Project_images/H-Frame%20Drone/H%20back.png" alt="Rear View" class="doc-gallery-img">
+          <img src="Images/Project_images/H-Frame%20Drone/isometric.jpg" alt="Isometric View" class="doc-gallery-img">
+          <img src="Images/Project_images/H-Frame%20Drone/H%20Front.jpg" alt="Front View" class="doc-gallery-img">
+          <img src="Images/Project_images/H-Frame%20Drone/H%20Front%201.jpg" alt="Front Angle" class="doc-gallery-img">
+          <img src="Images/Project_images/H-Frame%20Drone/H%20Top.jpg" alt="Top View" class="doc-gallery-img">
+          <img src="Images/Project_images/H-Frame%20Drone/H%20back.jpg" alt="Rear View" class="doc-gallery-img">
         </div>
         <video class="doc-video" controls preload="metadata">
           <source src="Videos/H-Frame%202.mp4" type="video/mp4">
@@ -142,5 +142,18 @@
     });
   </script>
 
+  <script>
+    // Back button hides while scrolling down, comes back when scrolling up
+    (() => {
+      const back = document.querySelector('.doc-back');
+      if (!back) return;
+      let lastY = window.scrollY;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        back.classList.toggle('doc-back-hidden', y > lastY && y > 120);
+        lastY = y;
+      }, { passive: true });
+    })();
+  </script>
 </body>
 </html>

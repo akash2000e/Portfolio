@@ -1470,3 +1470,32 @@ footer p {
   .notebook-btn { height: 44px; width: 44px; margin-top: -22px; left: calc(100% + 8px); padding: 0; justify-content: center; font-size: 14px; }
   .notebook-btn span { display: none; }
 }
+
+/* =============================================
+   PHONE IMPROVEMENTS
+   ============================================= */
+@media (max-width: 768px) {
+  /* bottom nav: bigger tap targets, fade edges hint that it swipes */
+  .bottom-dock .nav-links { height: 42px; padding: 0 6px; }
+  .nav-links a {
+    font-size: 11px;
+    padding: 11px 12px;
+    letter-spacing: 1px;
+  }
+  .bottom-dock .bottom-nav {
+    scroll-behavior: smooth;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  }
+
+  /* small labels readable on phones */
+  .tag, .edu-cgpa, .fab-stat-label, .badge-coming-soon, .btn-sm, .doc-spec-key { font-size: 11px; }
+
+  /* project pages: Back button gets a solid background and hides while scrolling down */
+  .doc-back {
+    background: #0a0a0a;
+    border-color: #2a2a2a;
+    transition: transform 0.25s ease, opacity 0.25s ease, color 0.2s, border-color 0.2s;
+  }
+  .doc-back.doc-back-hidden { transform: translateY(-80px); opacity: 0; pointer-events: none; }
+}

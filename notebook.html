@@ -131,6 +131,21 @@
     }
     .copy-btn:hover { background: #39ff14; color: #0a0a0a; border-color: #39ff14; }
 
+    /* tap-to-zoom for note images */
+    .note img.zoomable { cursor: zoom-in; }
+    .zoom-hint { display: none; font: 600 10px 'JetBrains Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: #666; margin-top: -8px; }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 5000; background: rgba(0,0,0,.95);
+      display: none; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom;
+    }
+    .lightbox.open { display: block; }
+    .lightbox img { display: block; width: 960px; max-width: none; margin: 60px auto 40px; border-radius: 8px; }
+    .lightbox-close {
+      position: fixed; top: 14px; right: 14px; z-index: 5001; width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid #39ff14; background: #0a0a0a; color: #39ff14; font-size: 22px; line-height: 1; cursor: pointer;
+    }
+    @media (max-width: 768px) { .zoom-hint { display: block; } }
+
     /* fade-in on scroll */
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
     .reveal.in { opacity: 1; transform: none; }
@@ -138,7 +153,7 @@
 
     @media (max-width: 768px) {
       .bottom-nav { bottom: 16px; height: 44px; padding: 0 4px; }
-      .bottom-nav a, .next-btn { font-size: 9px; padding: 6px 10px; letter-spacing: 1px; }
+      .bottom-nav a, .next-btn { font-size: 11px; padding: 10px 12px; letter-spacing: 1px; }
       .hero { min-height: 0; padding: 50px 20px 30px; }
       .hero-title { font-size: clamp(28px, 9vw, 40px); }
       .note-h { font-size: 22px; margin-top: 48px; }
@@ -194,9 +209,15 @@
       </div>
       <img class="note-figure" src="Images/notebook/types-of-curves.svg"
            alt="Types of design curves: geometry, engineering curves, and G0 to G3 continuity with bend graphs">
+      <p class="zoom-hint">Tap image to zoom</p>
     </article>
 
   </main>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Zoomed image">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <img id="lightbox-img" alt="">
   </div>
 
   <script>
@@ -247,6 +268,21 @@
       if (next) next.scrollIntoView({ behavior: 'smooth', block: 'start' });
       else window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+    // Tap a note image to view it full size (pan and pinch-zoom on phones)
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const closeLb = () => { lb.classList.remove('open'); document.body.style.overflow = ''; };
+    document.querySelectorAll('.note img').forEach(img => {
+      img.classList.add('zoomable');
+      img.addEventListener('click', () => {
+        lbImg.src = img.src; lbImg.alt = img.alt;
+        lb.classList.add('open'); lb.scrollLeft = (lb.scrollWidth - lb.clientWidth) / 2;
+        document.body.style.overflow = 'hidden';
+      });
+    });
+    document.getElementById('lightbox-close').addEventListener('click', closeLb);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
   </script>
 </body>
 </html>

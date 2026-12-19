@@ -119,5 +119,18 @@
     <p>© 2025 Edamana Akash. Built with curiosity.</p>
   </footer>
 
+  <script>
+    // Back button hides while scrolling down, comes back when scrolling up
+    (() => {
+      const back = document.querySelector('.doc-back');
+      if (!back) return;
+      let lastY = window.scrollY;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        back.classList.toggle('doc-back-hidden', y > lastY && y > 120);
+        lastY = y;
+      }, { passive: true });
+    })();
+  </script>
 </body>
 </html>

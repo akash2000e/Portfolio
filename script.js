@@ -606,3 +606,18 @@ document.querySelectorAll('.btn').forEach(btn => {
   });
   document.addEventListener('mouseenter', () => { cur.style.opacity = ''; });
 })();
+
+/* =============================================
+   PHONES: keep the active nav link in view inside the swipeable pill
+   ============================================= */
+(() => {
+  const nav = document.querySelector('.bottom-nav');
+  if (!nav) return;
+  let last = null;
+  window.addEventListener('scroll', () => {
+    const active = nav.querySelector('a.active');
+    if (!active || active === last || nav.scrollWidth <= nav.clientWidth) return;
+    last = active;
+    nav.scrollTo({ left: active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' });
+  }, { passive: true });
+})();
