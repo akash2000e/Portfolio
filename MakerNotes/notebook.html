@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Maker Notebook — E Akash</title>
+  <meta name="description" content="Maker Notebook — short notes on interesting things E Akash is learning in electronics, fabrication and making.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%2339ff14'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;700&family=Oxanium:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #0a0a0a; color: #fff; font: 400 15px/1.75 'DM Sans', sans-serif; }
+    a { color: #39ff14; }
+
+    /* bottom pill nav (matches home page) */
+    .bottom-nav {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 1000;
+      display: flex; align-items: center; height: 48px; padding: 0 8px;
+      background: rgba(10,10,10,.88); border: 1px solid #222; border-radius: 50px;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 4px 32px rgba(0,0,0,.5);
+      max-width: calc(100vw - 32px); overflow-x: auto; scrollbar-width: none;
+    }
+    .bottom-nav::-webkit-scrollbar { display: none; }
+    /* pop-up entrance when the page opens */
+    .bottom-nav { animation: pill-pop .45s cubic-bezier(.34,1.56,.64,1) .05s backwards; }
+    @keyframes pill-pop {
+      0%   { opacity: 0; transform: translateX(-50%) scale(0.2, 0.6); }
+      60%  { opacity: 1; transform: translateX(-50%) scale(1.05, 1.05); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1, 1); }
+    }
+    @media (prefers-reduced-motion: reduce) { .bottom-nav { animation: none; } }
+    .bottom-nav a {
+      font: 400 11px 'Oxanium', sans-serif; text-transform: uppercase; letter-spacing: 2px; color: #777;
+      padding: 8px 18px; border-radius: 50px; text-decoration: none; white-space: nowrap;
+      transition: color .2s, background .2s;
+    }
+    .bottom-nav a:hover, .bottom-nav a.active { color: #39ff14; background: rgba(57,255,20,.08); }
+    .bottom-nav i { margin-right: 4px; }
+    .next-btn {
+      margin-left: 6px; flex-shrink: 0; cursor: pointer;
+      font: 600 11px 'Oxanium', sans-serif; text-transform: uppercase; letter-spacing: 2px; white-space: nowrap;
+      color: #0a0a0a; background: #39ff14; border: 0; border-radius: 50px; padding: 8px 18px;
+      box-shadow: 0 0 14px rgba(57,255,20,.35); transition: box-shadow .2s;
+    }
+    .next-btn:hover { box-shadow: 0 0 24px rgba(57,255,20,.6); }
+    .next-btn i { margin: 0 0 0 4px; }
+    .note-h, .note h3 { scroll-margin-top: 24px; }
+
+    /* hero */
+    .hero {
+      min-height: 42vh; display: flex; flex-direction: column; justify-content: center;
+      padding: 80px max(24px, calc((100vw - 1100px) / 2 + 24px)) 70px;
+    }
+    .hero-label { font: 600 12px 'JetBrains Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: #39ff14; opacity: .75; margin: 0 0 14px; }
+    .hero-title {
+      font: 400 clamp(40px, 6.5vw, 84px)/1.02 'Silkscreen', monospace; color: #e0e0e0;
+      letter-spacing: 1px; margin: 0 0 22px; text-shadow: 0 0 40px rgba(57,255,20,.2);
+    }
+    .hero-title .dot { color: #39ff14; }
+    .hero-desc { font: 400 17px/1.7 'DM Sans', sans-serif; color: #8a8a8a; max-width: 620px; margin: 0; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .btn {
+      font: 600 12px 'JetBrains Mono', monospace; letter-spacing: 2px; text-transform: uppercase;
+      border: 1px solid #39ff14; color: #39ff14; padding: 11px 22px; text-decoration: none;
+      transition: background .2s, color .2s;
+    }
+    .btn:hover { background: #39ff14; color: #0a0a0a; }
+    .btn-ghost { border-color: #333; color: #888; }
+    .btn-ghost:hover { background: #333; color: #e0e0e0; }
+
+    /* body + sidebar */
+    .page-body { max-width: 820px; margin: 0 auto; padding: 0 24px 100px; }
+    .ui-box { background: #141414; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 16px 16px 12px; }
+    .ui-box-title, .toc-mobile summary { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #39ff14; margin: 0 0 10px; }
+    .toc ul { list-style: none; margin: 0; padding: 0; }
+    .toc a {
+      display: block; color: #8a8a8a; font-size: 13px; text-decoration: none; padding: 5px 10px;
+      border-left: 2px solid rgba(255,255,255,.08); line-height: 1.4; transition: color .15s, border-color .15s;
+    }
+    .toc a:hover { color: #fff; }
+    .toc a.active { color: #39ff14; border-left-color: #39ff14; }
+    .aside { display: none; }
+    .toc-mobile { margin: 10px 0 30px; }
+    .toc-mobile summary { cursor: pointer; margin: 0; }
+    .toc-mobile[open] summary { margin-bottom: 10px; }
+    @media (min-width: 1200px) {
+      .layout {
+        display: grid; grid-template-columns: minmax(0, 820px) 280px; gap: 40px;
+        justify-content: center; align-items: start; padding: 0 24px;
+      }
+      .layout .page-body { grid-column: 1; grid-row: 1; margin: 0; padding: 0 0 100px; max-width: none; }
+      .aside {
+        display: block; grid-column: 2; grid-row: 1;
+        position: sticky; top: 24px; margin-top: 64px;
+        max-height: calc(100vh - 120px); overflow-y: auto;
+        scrollbar-width: thin; scrollbar-color: #39ff14 transparent;
+      }
+      .toc-mobile { display: none; }
+    }
+
+    /* notes */
+    .note { scroll-margin-top: 24px; }
+    .note-h { font: 400 30px/1.15 'Silkscreen', monospace; letter-spacing: .5px; color: #e0e0e0; margin: 64px 0 8px; }
+    .note-num { display: block; font: 600 12px 'JetBrains Mono', monospace; letter-spacing: 2px; color: #39ff14; opacity: .75; margin-bottom: 10px; }
+    .note-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+    .note-date { font: 600 11px 'JetBrains Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: #666; margin-right: 6px; }
+    .tag {
+      font: 500 11px 'JetBrains Mono', monospace; letter-spacing: .3px; color: #bbb;
+      border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 3px 12px; background: rgba(255,255,255,.03);
+    }
+    .note h3 { font: 600 16px 'DM Sans', sans-serif; color: #aaa; margin: 28px 0 8px; }
+    .note p, .note li { color: #c0c0c0; overflow-wrap: anywhere; }
+    .note img, .note video { max-width: min(560px, 100%); border-radius: 8px; display: block; margin: 18px 0; }
+    .note img.note-figure { width: 100%; max-width: 960px; height: auto; margin: 18px auto; }
+    .note code { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: #141414; border: 1px solid #1e1e1e; border-radius: 4px; padding: 1px 6px; color: #e0e0e0; }
+    .code-box { position: relative; margin: 14px 0; }
+    .code-box pre {
+      margin: 0; background: #0d1117; border: 1px solid rgba(57,255,20,.18); border-radius: 10px;
+      padding: 40px 16px 14px; overflow: auto; max-height: 560px; scrollbar-width: thin; scrollbar-color: #39ff14 transparent;
+    }
+    .code-box pre code { background: none; border: 0; padding: 0; }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px; font: 600 11px 'DM Sans', sans-serif; color: #ccc;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 6px;
+      padding: 4px 10px; cursor: pointer; transition: background .2s, color .2s;
+    }
+    .copy-btn:hover { background: #39ff14; color: #0a0a0a; border-color: #39ff14; }
+
+    /* electronics calculators */
+    .calc { background: #141414; border: 1px solid rgba(57,255,20,.18); border-radius: 12px; padding: 16px 18px 14px; margin: 20px 0; }
+    .note .calc-title { font: 600 12px 'JetBrains Mono', monospace; letter-spacing: 1px; color: #39ff14; margin: 0 0 14px; }
+    .note .calc-title { text-align: center; }
+    .calc-out { justify-items: center; text-align: center; }
+    .calc label { text-align: center; }
+    .calc input, .calc select { text-align: center; }
+    .calc-title span { color: #666; font-weight: 400; margin-left: 6px; }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .calc-grid .wide { grid-column: 1 / -1; }
+    .calc label { display: flex; flex-direction: column; gap: 6px; font: 600 11px 'JetBrains Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: #888; }
+    .calc input, .calc select {
+      width: 100%; background: #0a0a0a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 9px 11px;
+      font: 400 14px 'JetBrains Mono', monospace; color: #e0e0e0; outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .calc input:focus, .calc select:focus { border-color: #39ff14; box-shadow: 0 0 0 3px rgba(57,255,20,.12); }
+    .calc-out { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #2a2a2a; display: grid; gap: 4px; font: 400 13px/1.6 'JetBrains Mono', monospace; color: #aaa; }
+    .calc-out b { color: #39ff14; font-weight: 600; }
+    .calc-out .warn { color: #ffb020; }
+
+    /* sections + illustrations */
+    .section-h { font: 400 clamp(26px, 4vw, 40px)/1.1 'Silkscreen', monospace; color: #39ff14; margin: 72px 0 0; padding-bottom: 12px; border-bottom: 1px solid rgba(57,255,20,.2); scroll-margin-top: 24px; text-shadow: 0 0 24px rgba(57,255,20,.25); }
+    .section-h span { opacity: .5; }
+    .nb-section:first-of-type .section-h { margin-top: 24px; }
+    .toc li.toc-group { font: 600 10px 'JetBrains Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: #39ff14; opacity: .7; margin: 14px 0 6px; }
+    .toc li.toc-group:first-child { margin-top: 0; }
+    .toc li.toc-group a { all: unset; cursor: pointer; }
+    .calc-fig { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto 14px; background: #0d0d0d; border: 1px solid #1e1e1e; border-radius: 10px; padding: 8px;
+      fill: none; stroke: #39ff14; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .calc-fig rect { stroke: #e0e0e0; }
+    .calc-fig .dim { stroke: #555; }
+    .calc-fig text { fill: #8a8a8a; stroke: none; font: 400 11px 'JetBrains Mono', monospace; }
+    .calc-fig text.hl { fill: #39ff14; }
+    .calc-fig text.dim { fill: #555; stroke: none; }
+    .calc label .u { text-transform: none; }
+    .calc-fig circle.hl { fill: #39ff14; }
+    /* tap-to-zoom for note images */
+    .note img.zoomable { cursor: zoom-in; }
+    .zoom-hint { display: none; font: 600 10px 'JetBrains Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: #666; margin-top: -8px; }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 5000; background: rgba(0,0,0,.95);
+      display: none; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom;
+    }
+    .lightbox.open { display: block; }
+    .lightbox img { display: block; width: 960px; max-width: none; margin: 60px auto 40px; border-radius: 8px; }
+    .lightbox-close {
+      position: fixed; top: 14px; right: 14px; z-index: 5001; width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid #39ff14; background: #0a0a0a; color: #39ff14; font-size: 22px; line-height: 1; cursor: pointer;
+    }
+    @media (max-width: 768px) { .zoom-hint { display: block; } }
+
+    /* fade-in on scroll */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+    @media (max-width: 768px) {
+      .bottom-nav { bottom: 16px; height: 44px; padding: 0 4px; }
+      .bottom-nav a, .next-btn { font-size: 11px; padding: 10px 12px; letter-spacing: 1px; }
+      .hero { min-height: 0; padding: 50px 20px 30px; }
+      .hero-title { font-size: clamp(28px, 9vw, 40px); }
+      .note-h { font-size: 22px; margin-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING BOTTOM NAV (same pill as the home page) -->
+  <nav class="bottom-nav" aria-label="Site">
+    <a href="../index.html"><i class="fas fa-arrow-left"></i> Home</a>
+    <a href="../index.html#projects">Projects</a>
+    <a class="active" href="notebook.html">Notebook</a>
+    <button type="button" class="next-btn" id="next-heading" aria-label="Next heading">Next <i class="fas fa-arrow-down"></i></button>
+  </nav>
+
+  <section class="hero">
+    <p class="hero-label">// Maker Notebook</p>
+    <h1 class="hero-title">Maker Notebook<span class="dot">.</span></h1>
+  </section>
+
+  <div class="layout">
+  <aside class="aside ui-box">
+    <p class="ui-box-title">On this page</p>
+    <nav class="toc" id="toc"><ul></ul></nav>
+  </aside>
+
+  <main class="page-body" id="notes">
+    <details class="ui-box toc-mobile">
+      <summary>On this page</summary>
+      <nav class="toc" id="toc-mobile"><ul></ul></nav>
+    </details>
+
+    <!--
+      HOW TO ADD A NOTE
+      1. Copy one <article class="note"> ... </article> block.
+      2. Paste it at the TOP of the list (newest first).
+      2b. Electronics notes go inside <section id="electronics">, design notes inside <section id="design">.
+      3. Give it a unique id (used for the link in "On this page"), then change the date, title, tags and text.
+      Numbers (01 /, 02 /) and the "On this page" list are filled in automatically.
+      Extras you can use inside a note:
+        <h3>Sub heading</h3>
+        <img src="../Images/notebook/your-pic.jpg" alt="...">
+        <code>inline code</code>
+        <div class="code-box"><pre><code>multi-line code here</code></pre></div>   (gets a Copy button)
+    -->
+
+    <section class="nb-section" id="electronics">
+      <h2 class="section-h"><span>//</span> Electronics</h2>
+
+    <article class="note" id="ohms-law">
+      <h2 class="note-h"><span class="note-num"></span>Ohm's law</h2>
+      <div class="note-meta">
+        <span class="note-date">20 Dec 2026</span>
+        <span class="tag">Electronics</span>
+        <span class="tag">Week 1</span>
+      </div>
+      <p>Voltage pushes, current flows, resistance slows it down. Think of water: voltage is the height of the tank, current is the flow, and a resistor is a narrow bit of pipe. Know any two and you can work out the third.</p>
+      <p><code>V = I × R</code> &nbsp; <code>I = V / R</code> &nbsp; <code>R = V / I</code> &nbsp; power <code>P = V × I</code></p>
+      <div class="calc" data-calc="ohm">
+        <p class="calc-title">// Ohm's law calculator <span>fill any two, leave one empty</span></p>
+        <svg class="calc-fig" viewBox="0 0 320 112" role="img" aria-label="Diagram"><path d="M40 47 V30 H140 M180 30 H280 V80 H40 V55"/><path d="M28 47 H52"/><path d="M34 55 H46"/><rect x="140" y="23" width="40" height="14" rx="2"/><path class="hl" d="M274 48 L280 56 L286 48"/><text x="10" y="56">V</text><text x="155" y="15">R</text><text x="292" y="58">I</text><text class="hl" x="110" y="62">V = I × R</text></svg>
+        <div class="calc-grid">
+          <label><span class="lbl">Voltage (<span class="u">V</span>)</span><input data-k="v" value="5"></label>
+          <label><span class="lbl">Current (<span class="u">mA</span>)</span><input data-k="i" value=""></label>
+          <label><span class="lbl">Resistance (<span class="u">Ω</span>)</span><input data-k="r" value="1k"></label>
+        </div>
+        <div class="calc-out"></div>
+      </div>
+      <h3>Measuring it</h3>
+      <p>Voltage is measured <em>across</em> a part. Current is measured <em>in series</em>, by breaking the circuit. Never measure voltage with the red lead still in the mA socket: the meter becomes a short and blows its fuse.</p>
+    </article>
+
+    <article class="note" id="led-resistor">
+      <h2 class="note-h"><span class="note-num"></span>LED resistor</h2>
+      <div class="note-meta">
+        <span class="note-date">20 Dec 2026</span>
+        <span class="tag">Electronics</span>
+        <span class="tag">Week 1</span>
+      </div>
+      <p>An LED always needs a resistor to limit its current. The LED uses a fixed voltage (red ~2.0 V, green/yellow ~2.1 V, blue/white ~3.0 V) and the resistor takes the rest. Round the answer <em>up</em> to the next standard value.</p>
+      <p><code>R = (Vsupply − Vled) / I</code></p>
+      <div class="calc" data-calc="led">
+        <p class="calc-title">// LED resistor calculator</p>
+        <svg class="calc-fig" viewBox="0 0 320 112" role="img" aria-label="Diagram"><path d="M20 55 H70 M110 55 H160 M188 55 H240 V75"/><rect x="70" y="48" width="40" height="14" rx="2"/><path d="M160 43 V67 L188 55 Z M188 43 V67"/><path class="hl" d="M172 38 l8 -10 m0 0 l-5 1 m5 -1 l-1 5 M182 42 l8 -10 m0 0 l-5 1 m5 -1 l-1 5"/><path d="M228 75 H252 M233 80 H247 M238 85 H242"/><text x="6" y="45">+Vs</text><text x="85" y="40">R</text><text x="160" y="90">LED</text></svg>
+        <div class="calc-grid">
+          <label><span class="lbl">Supply (<span class="u">V</span>)</span><input data-k="vs" value="9"></label>
+          <label><span class="lbl">LED drop (<span class="u">V</span>)</span><input data-k="vl" value="2"></label>
+          <label><span class="lbl">LED current (<span class="u">mA</span>)</span><input data-k="i" value="10"></label>
+        </div>
+        <div class="calc-out"></div>
+      </div>
+    </article>
+
+    <article class="note" id="series-parallel">
+      <h2 class="note-h"><span class="note-num"></span>Series and parallel</h2>
+      <div class="note-meta">
+        <span class="note-date">20 Dec 2026</span>
+        <span class="tag">Electronics</span>
+        <span class="tag">Week 1</span>
+      </div>
+      <p>In series (one path) resistances add up. In parallel (several paths) the total always drops below the smallest resistor. That's why several I²C modules, each with its own pull-ups, end up with a much smaller total pull-up.</p>
+      <p><code>Series: R1 + R2 + …</code> &nbsp; <code>Parallel: 1 / (1/R1 + 1/R2 + …)</code></p>
+      <div class="calc" data-calc="sp">
+        <p class="calc-title">// Series / parallel calculator <span>separate values with commas</span></p>
+        <svg class="calc-fig" viewBox="0 0 320 112" role="img" aria-label="Diagram"><path d="M10 40 H30 M70 40 H90 M130 40 H150"/><rect x="30" y="33" width="40" height="14" rx="2"/><rect x="90" y="33" width="40" height="14" rx="2"/><text x="42" y="26">R1</text><text x="102" y="26">R2</text><text class="hl" x="52" y="80">series</text><path d="M170 50 H195 M195 30 V70 M195 30 H215 M255 30 H275 M195 70 H215 M255 70 H275 M275 30 V70 M275 50 H300"/><rect x="215" y="23" width="40" height="14" rx="2"/><rect x="215" y="63" width="40" height="14" rx="2"/><text x="227" y="16">R1</text><text x="227" y="98">R2</text><text x="300" y="80"></text><text class="hl" x="160" y="98">parallel</text></svg>
+        <div class="calc-grid">
+          <label class="wide"><span class="lbl">Resistors (<span class="u">Ω</span>)</span><input data-k="list" value="1k, 1k"></label>
+        </div>
+        <div class="calc-out"></div>
+      </div>
+    </article>
+
+    <article class="note" id="voltage-divider">
+      <h2 class="note-h"><span class="note-num"></span>Voltage divider</h2>
+      <div class="note-meta">
+        <span class="note-date">20 Dec 2026</span>
+        <span class="tag">Electronics</span>
+        <span class="tag">Week 1</span>
+      </div>
+      <p>Two resistors in series split a voltage, and the bigger one takes the bigger share. Anything you connect to the output pulls it down, so keep the load at least 10× bigger than R2. Handy for reading a 9 V battery on an ESP32 ADC.</p>
+      <p><code>Vout = Vin × R2 / (R1 + R2)</code></p>
+      <div class="calc" data-calc="div">
+        <p class="calc-title">// Voltage divider calculator <span>load is optional</span></p>
+        <svg class="calc-fig" viewBox="0 0 320 112" role="img" aria-label="Diagram"><path d="M120 12 V22 M120 50 V70 M120 98 V104 M120 60 H210"/><rect x="113" y="22" width="14" height="28" rx="2"/><rect x="113" y="70" width="14" height="28" rx="2"/><circle class="hl" cx="120" cy="60" r="2.5"/><path class="dim" stroke-dasharray="4 3" d="M180 60 V70 M180 98 V104 H120"/><rect class="dim" x="173" y="70" width="14" height="28" rx="2"/><path d="M108 104 H132 M113 109 H127 M118 114 H122"/><text x="128" y="14">Vin</text><text x="94" y="40">R1</text><text x="94" y="88">R2</text><text class="hl" x="214" y="64">Vout</text><text class="dim" x="194" y="88">load</text></svg>
+        <div class="calc-grid">
+          <label><span class="lbl">Vin (<span class="u">V</span>)</span><input data-k="vin" value="9"></label>
+          <label><span class="lbl">R1, top (<span class="u">Ω</span>)</span><input data-k="r1" value="22k"></label>
+          <label><span class="lbl">R2, bottom (<span class="u">Ω</span>)</span><input data-k="r2" value="10k"></label>
+          <label><span class="lbl">Load (<span class="u">Ω</span>)</span><input data-k="rl" value="" placeholder="none"></label>
+        </div>
+        <div class="calc-out"></div>
+      </div>
+    </article>
+
+    <article class="note" id="capacitor-units">
+      <h2 class="note-h"><span class="note-num"></span>Capacitor units</h2>
+      <div class="note-meta">
+        <span class="note-date">20 Dec 2026</span>
+        <span class="tag">Electronics</span>
+        <span class="tag">Week 2</span>
+      </div>
+      <p>A capacitor stores charge like a small tank. Values jump between µF, nF and pF, and small ceramics are printed with a 3-digit code (104 = 100 nF). Ceramics have no polarity; electrolytics do, so check the stripe.</p>
+      <p><code>1 µF = 1000 nF = 1 000 000 pF</code></p>
+      <div class="calc" data-calc="cap">
+        <p class="calc-title">// Capacitor unit converter</p>
+        <svg class="calc-fig" viewBox="0 0 320 112" role="img" aria-label="Diagram"><path d="M20 55 H60 M60 38 V72 M72 38 V72 M72 55 H112"/><text class="hl" x="54" y="92">104</text><text x="126" y="59">1 µF = 1000 nF = 1000000 pF</text></svg>
+        <div class="calc-grid">
+          <label><span class="lbl">Value</span><input data-k="val" value="0.1"></label>
+          <label><span class="lbl">Unit</span><select data-k="unit"><option value="1e-6">µF</option><option value="1e-9">nF</option><option value="1e-12">pF</option></select></label>
+        </div>
+        <div class="calc-out"></div>
+      </div>
+    </article>
+
+    <article class="note" id="rc-time-constant">
+      <h2 class="note-h"><span class="note-num"></span>RC time constant</h2>
+      <div class="note-meta">
+        <span class="note-date">20 Dec 2026</span>
+        <span class="tag">Electronics</span>
+        <span class="tag">Week 2</span>
+      </div>
+      <p>A resistor and capacitor together set how fast the capacitor charges. After one time constant it is about 63% full, and after five it is basically full. Bigger R or bigger C means slower.</p>
+      <p><code>τ = R × C</code> &nbsp; full ≈ <code>5τ</code></p>
+      <div class="calc" data-calc="rc">
+        <p class="calc-title">// RC time calculator</p>
+        <svg class="calc-fig" viewBox="0 0 320 112" role="img" aria-label="Diagram"><path class="dim" d="M30 95 H300 M30 95 V15"/><path class="dim" stroke-dasharray="3 3" d="M30 50.8 H80 V95 M30 25 H300"/><polyline points="30.0,95.0 35.0,88.3 40.0,82.3 45.0,76.9 50.0,71.9 55.0,67.5 60.0,63.4 65.0,59.8 70.0,56.5 75.0,53.5 80.0,50.8 85.0,48.3 90.0,46.1 95.0,44.1 100.0,42.3 105.0,40.6 110.0,39.1 115.0,37.8 120.0,36.6 125.0,35.5 130.0,34.5 135.0,33.6 140.0,32.8 145.0,32.0 150.0,31.4 155.0,30.7 160.0,30.2 165.0,29.7 170.0,29.3 175.0,28.9 180.0,28.5 185.0,28.2 190.0,27.9 195.0,27.6 200.0,27.3 205.0,27.1 210.0,26.9 215.0,26.7 220.0,26.6 225.0,26.4 230.0,26.3 235.0,26.2 240.0,26.0 245.0,25.9 250.0,25.9 255.0,25.8 260.0,25.7 265.0,25.6 270.0,25.6 275.0,25.5 280.0,25.5"/><text x="74" y="108">1τ</text><text x="272" y="108">5τ</text><text x="0" y="54">63%</text><text x="0" y="29">99%</text><text class="hl" x="130" y="70">τ = R × C</text></svg>
+        <div class="calc-grid">
+          <label><span class="lbl">R (<span class="u">Ω</span>)</span><input data-k="r" value="10k"></label>
+          <label><span class="lbl">C (<span class="u">µF</span>)</span><input data-k="c" value="100"></label>
+        </div>
+        <div class="calc-out"></div>
+      </div>
+    </article>
+
+    <article class="note" id="decoupling-caps">
+      <h2 class="note-h"><span class="note-num"></span>Decoupling capacitors</h2>
+      <div class="note-meta">
+        <span class="note-date">20 Dec 2026</span>
+        <span class="tag">Electronics</span>
+        <span class="tag">Week 2</span>
+      </div>
+      <p>Chips like the ESP32 draw sudden bursts of current (Wi-Fi), faster than the supply wires can react, so the voltage dips and the chip can brownout-reset. A capacitor right at the power pin covers the burst. Standard: 100 nF at every pin plus 10 µF nearby.</p>
+      <p><code>ΔV = I × t / C</code></p>
+      <div class="calc" data-calc="dec">
+        <p class="calc-title">// Voltage dip calculator</p>
+        <svg class="calc-fig" viewBox="0 0 320 112" role="img" aria-label="Diagram"><path d="M10 40 H60 M130 40 H200 M170 40 V55 M160 55 H180 M160 61 H180 M170 61 V90 M235 78 V90 H10"/><path class="dim" stroke-dasharray="2 4" d="M60 40 H130"/><rect x="200" y="28" width="70" height="50" rx="2"/><circle class="hl" cx="170" cy="40" r="2.5"/><text x="8" y="32">3V3</text><text class="dim" x="66" y="32">long wire</text><text class="hl" x="116" y="62">100nF</text><text x="213" y="57">ESP32</text></svg>
+        <div class="calc-grid">
+          <label><span class="lbl">Burst current (<span class="u">mA</span>)</span><input data-k="i" value="300"></label>
+          <label><span class="lbl">Burst time (<span class="u">µs</span>)</span><input data-k="t" value="10"></label>
+          <label><span class="lbl">Capacitor (<span class="u">µF</span>)</span><input data-k="c" value="10"></label>
+        </div>
+        <div class="calc-out"></div>
+      </div>
+    </article>
+
+    <article class="note" id="rc-low-pass">
+      <h2 class="note-h"><span class="note-num"></span>RC low-pass filter</h2>
+      <div class="note-meta">
+        <span class="note-date">20 Dec 2026</span>
+        <span class="tag">Electronics</span>
+        <span class="tag">Week 2</span>
+      </div>
+      <p>An RC filter lets slow signals through and blocks fast ones. Signals below the cutoff frequency pass, anything above gets smaller. To turn PWM into smooth DC, put the cutoff about 10× below the PWM frequency.</p>
+      <p><code>fc = 1 / (2π × R × C)</code></p>
+      <div class="calc" data-calc="lp">
+        <p class="calc-title">// Low-pass cutoff calculator <span>PWM is optional</span></p>
+        <svg class="calc-fig" viewBox="0 0 320 112" role="img" aria-label="Diagram"><path d="M10 40 H40 M80 40 H120 M100 40 V55 M90 55 H110 M90 61 H110 M100 61 V80 M10 80 H120"/><rect x="40" y="33" width="40" height="14" rx="2"/><circle class="hl" cx="100" cy="40" r="2.5"/><text x="6" y="30">In</text><text x="104" y="30">Out</text><text x="54" y="26">R</text><text x="114" y="62">C</text><path class="dim" d="M160 95 H310 M160 95 V20"/><path class="dim" stroke-dasharray="3 3" d="M235 95 V20"/><path d="M162 30 H215 Q240 30 255 55 T305 90"/><text class="hl" x="229" y="108">fc</text><text x="170" y="22">passes</text><text class="dim" x="260" y="30">blocked</text></svg>
+        <div class="calc-grid">
+          <label><span class="lbl">R (<span class="u">Ω</span>)</span><input data-k="r" value="10k"></label>
+          <label><span class="lbl">C (<span class="u">nF</span>)</span><input data-k="c" value="100"></label>
+          <label><span class="lbl">PWM freq (<span class="u">Hz</span>)</span><input data-k="pwm" value="100" placeholder="none"></label>
+        </div>
+        <div class="calc-out"></div>
+      </div>
+    </article>
+
+    </section>
+
+    <section class="nb-section" id="design">
+      <h2 class="section-h"><span>//</span> Design</h2>
+
+    <article class="note" id="types-of-curves">
+      <h2 class="note-h"><span class="note-num"></span>Types of curves</h2>
+      <div class="note-meta">
+        <span class="note-date">18 Dec 2026</span>
+        <span class="tag">CAD</span>
+        <span class="tag">Design</span>
+      </div>
+      <img class="note-figure" src="../Images/notebook/types-of-curves.svg"
+           alt="Types of design curves: geometry, engineering curves, and G0 to G3 continuity with bend graphs">
+      <p class="zoom-hint">Tap image to zoom</p>
+    </article>
+    </section>
+
+  </main>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Zoomed image">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <img id="lightbox-img" alt="">
+  </div>
+
+  <script>
+    const notes = [...document.querySelectorAll('.note')];
+    document.querySelectorAll('.nb-section').forEach(sec => {
+      const secNotes = [...sec.querySelectorAll('.note')];
+      const head = sec.querySelector('.section-h').lastChild.textContent.trim();
+      ['toc', 'toc-mobile'].forEach(id => {
+        const ul = document.querySelector('#' + id + ' ul');
+        const g = document.createElement('li');
+        g.className = 'toc-group';
+        const ga = document.createElement('a');
+        ga.href = '#' + sec.id;
+        ga.textContent = head;
+        g.appendChild(ga);
+        ul.appendChild(g);
+        secNotes.forEach(n => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = '#' + n.id;
+          a.textContent = n.querySelector('.note-h').lastChild.textContent.trim();
+          li.appendChild(a);
+          ul.appendChild(li);
+        });
+      });
+      secNotes.forEach((n, i) => {
+        const num = n.querySelector('.note-num');
+        if (num) num.textContent = String(i + 1).padStart(2, '0') + ' /';
+        n.classList.add('reveal');
+      });
+    });
+
+    document.querySelectorAll('.code-box').forEach(box => {
+      const b = document.createElement('button');
+      b.className = 'copy-btn';
+      b.textContent = 'Copy';
+      b.addEventListener('click', () => {
+        navigator.clipboard.writeText(box.querySelector('code').innerText);
+        b.textContent = 'Copied';
+        setTimeout(() => (b.textContent = 'Copy'), 1500);
+      });
+      box.appendChild(b);
+    });
+
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    const links = document.querySelectorAll('#toc li:not(.toc-group) a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      notes.forEach(n => { if (n.getBoundingClientRect().top < 120) current = n.id; });
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+    }, { passive: true });
+    // Next heading button: jumps to the next note title or sub heading below the current view
+    document.getElementById('next-heading').addEventListener('click', () => {
+      const heads = [...document.querySelectorAll('.section-h, .note-h, .note h3')];
+      const next = heads.find(h => h.getBoundingClientRect().top > 40);
+      if (next) next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    // ---- electronics calculators ----
+    // number input that accepts 4.7k, 10k, 1M, 100n etc.
+    const MULT = { p: 1e-12, n: 1e-9, u: 1e-6, 'µ': 1e-6, m: 1e-3, k: 1e3, K: 1e3, M: 1e6 };
+    const num = s => {
+      const m = String(s).trim().replace(',', '.').match(/^(-?\d*\.?\d+)\s*([pnuµmkKM]?)/);
+      return m ? parseFloat(m[1]) * (MULT[m[2]] || 1) : NaN;
+    };
+    // 0.005, 'A' -> "5 mA"
+    const si = (v, u) => {
+      if (!isFinite(v)) return '—';
+      if (v === 0) return '0 ' + u;
+      const p = [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
+      const [m, s] = p.find(([m]) => Math.abs(v) >= m * 0.9995) || p[p.length - 1];
+      return +(v / m).toPrecision(3) + ' ' + s + u;
+    };
+    const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+    const nextE12 = r => {
+      const d = Math.pow(10, Math.floor(Math.log10(r)));
+      for (const k of [1, 10]) for (const e of E12) if (+(e * d * k).toPrecision(6) >= r * (1 - 1e-9)) return +(e * d * k).toPrecision(6);
+    };
+    const row = (label, val, cls) => `<div${cls ? ` class="${cls}"` : ''}>${label} ${val}</div>`;
+    const ok = (...a) => a.every(x => isFinite(x) && x > 0);
+
+    const CALCS = {
+      ohm({ v, i, r }) {
+        v = num(v); i = num(i) / 1000; r = num(r);
+        const have = [v, i, r].filter(isFinite).length;
+        if (have !== 2) return row('', 'Fill exactly two boxes, leave one empty.', 'warn');
+        if (!isFinite(v)) v = i * r; else if (!isFinite(i)) i = v / r; else r = v / i;
+        return row('V =', `<b>${si(v, 'V')}</b>`) + row('I =', `<b>${si(i, 'A')}</b>`) + row('R =', `<b>${si(r, 'Ω')}</b>`) + row('Power =', `<b>${si(v * i, 'W')}</b>`);
+      },
+      led({ vs, vl, i }) {
+        vs = num(vs); vl = num(vl); i = num(i) / 1000;
+        if (!ok(vs, vl, i)) return row('', 'Enter supply, LED drop and current.', 'warn');
+        if (vs <= vl) return row('', 'Supply must be higher than the LED drop.', 'warn');
+        const r = (vs - vl) / i, rs = nextE12(r), ir = (vs - vl) / rs, p = (vs - vl) * ir;
+        return row('Exact R =', si(r, 'Ω')) + row('Use =', `<b>${si(rs, 'Ω')}</b> (next E12 value)`) +
+          row('Real current =', `<b>${si(ir, 'A')}</b>`) + row('Resistor power =', `<b>${si(p, 'W')}</b>`) +
+          (p > 0.125 ? row('', 'Over ⅛ W: use a ½ W resistor.', 'warn') : '');
+      },
+      sp({ list }) {
+        const rs = list.split(/[,;\s]+/).filter(Boolean).map(num);
+        if (!rs.length || !ok(...rs)) return row('', 'Enter resistor values like 1k, 4.7k, 220', 'warn');
+        const s = rs.reduce((a, b) => a + b, 0), p = 1 / rs.reduce((a, b) => a + 1 / b, 0);
+        return row('Series =', `<b>${si(s, 'Ω')}</b>`) + row('Parallel =', `<b>${si(p, 'Ω')}</b>`);
+      },
+      div({ vin, r1, r2, rl }) {
+        vin = num(vin); r1 = num(r1); r2 = num(r2); rl = num(rl);
+        if (!ok(vin, r1, r2)) return row('', 'Enter Vin, R1 and R2.', 'warn');
+        let out = row('Vout (no load) =', `<b>${si(vin * r2 / (r1 + r2), 'V')}</b>`);
+        if (ok(rl)) {
+          const r2l = r2 * rl / (r2 + rl);
+          out += row('Vout (with load) =', `<b>${si(vin * r2l / (r1 + r2l), 'V')}</b>`);
+          if (rl < 10 * r2) out += row('', 'Load is less than 10× R2, so it pulls Vout down noticeably.', 'warn');
+        }
+        return out + row('Divider current =', si(vin / (r1 + r2), 'A'));
+      },
+      cap({ val, unit }) {
+        const f = num(val) * +unit;
+        if (!ok(f)) return row('', 'Enter a value.', 'warn');
+        const pf = f / 1e-12;
+        let code = '';
+        if (pf >= 10) {
+          let e = Math.floor(Math.log10(pf)) - 1, two = Math.round(pf / Math.pow(10, e));
+          if (two >= 100) { two /= 10; e++; }
+          if (e <= 9 && Math.abs(two * Math.pow(10, e) - pf) < pf * 1e-6) code = row('3-digit code =', `<b>${two}${e}</b>`);
+        }
+        const n = x => (+x.toPrecision(6)).toLocaleString('en-US');
+        return row('', `<b>${n(f / 1e-6)}</b> µF`) + row('', `<b>${n(f / 1e-9)}</b> nF`) + row('', `<b>${n(pf)}</b> pF`) + code;
+      },
+      rc({ r, c }) {
+        r = num(r); c = num(c) * 1e-6;
+        if (!ok(r, c)) return row('', 'Enter R and C.', 'warn');
+        return row('τ (63% charged) =', `<b>${si(r * c, 's')}</b>`) + row('Full (5τ) =', `<b>${si(5 * r * c, 's')}</b>`);
+      },
+      dec({ i, t, c }) {
+        i = num(i) / 1000; t = num(t) * 1e-6; c = num(c) * 1e-6;
+        if (!ok(i, t, c)) return row('', 'Enter current, time and capacitor.', 'warn');
+        const dv = i * t / c;
+        return row('Voltage dip =', `<b>${si(dv, 'V')}</b>`) + (dv > 0.1 ? row('', 'Big dip on a 3.3 V rail: add more capacitance.', 'warn') : '');
+      },
+      lp({ r, c, pwm }) {
+        r = num(r); c = num(c) * 1e-9; pwm = num(pwm);
+        if (!ok(r, c)) return row('', 'Enter R and C.', 'warn');
+        const fc = 1 / (2 * Math.PI * r * c);
+        let out = row('Cutoff fc =', `<b>${si(fc, 'Hz')}</b>`);
+        if (ok(pwm)) out += pwm >= 10 * fc ? row('PWM:', '<b>smooth DC</b>')
+          : pwm > fc ? row('PWM:', 'some ripple left (want fc 10× below PWM)', 'warn')
+          : row('PWM:', 'not filtered, PWM is below the cutoff', 'warn');
+        return out;
+      },
+    };
+
+    document.querySelectorAll('.calc').forEach(box => {
+      const fn = CALCS[box.dataset.calc], out = box.querySelector('.calc-out');
+      const run = () => {
+        const vals = {};
+        box.querySelectorAll('[data-k]').forEach(el => (vals[el.dataset.k] = el.value));
+        out.innerHTML = fn(vals);
+      };
+      box.addEventListener('input', run);
+      run();
+    });
+    // Tap a note image to view it full size (pan and pinch-zoom on phones)
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const closeLb = () => { lb.classList.remove('open'); document.body.style.overflow = ''; };
+    document.querySelectorAll('.note img').forEach(img => {
+      img.classList.add('zoomable');
+      img.addEventListener('click', () => {
+        lbImg.src = img.src; lbImg.alt = img.alt;
+        lb.classList.add('open'); lb.scrollLeft = (lb.scrollWidth - lb.clientWidth) / 2;
+        document.body.style.overflow = 'hidden';
+      });
+    });
+    document.getElementById('lightbox-close').addEventListener('click', closeLb);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+  </script>
+</body>
+</html>
